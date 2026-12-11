@@ -1,0 +1,74 @@
+
+1. Visão Geral — Criando uma Nova Habilidade
+Faremos algo mais próximo do que um profissional de inteligência artificial executa em um processo real. Iremos criar uma nova capacidade para o agente: lembre-se, estamos usando a estrutura do agente DIO e vamos modificá-la.
+
+A DIO já possui habilidades voltadas para educação, como montar plano de estudos, explicar conceitos e ajudar estudantes a resolver desafios. O que faremos agora é criar uma nova extensão chamada CYBER-PREPPER Security Mentor.
+
+Não iremos criar um modelo novo de LLM do zero, nem treinar uma inteligência artificial do zero. Iremos utilizar a arquitetura que já existe e adicionar uma nova habilidade especializada.
+
+2. O Que a Nova Skill Vai Fazer
+Esta habilidade vai ensinar segurança através de investigações guiadas e sinais práticos. Na prática, o agente vai receber uma situação — um código vulnerável, uma configuração insegura, um problema de infraestrutura — e conduzir o estudante pelo mesmo raciocínio que um profissional de segurança utiliza.
+
+Em vez de simplesmente responder "esse código tem uma vulnerabilidade de SQL injection", o agente vai seguir um processo mais próximo do mercado:
+
+Entende o contexto da situação.
+Identifica o risco envolvido.
+Explica por que a situação é perigosa.
+Mostra o impacto que isso pode causar.
+Orienta como corrigir e melhorar a segurança.
+Enriquecimento: Esse fluxo reflete diretamente o modelo CVSS v4.0 (Common Vulnerability Scoring System), usado pela indústria para quantificar severidade: primeiro se avalia o vetor de ataque (contexto), depois o impacto em Confidencialidade, Integridade e Disponibilidade, e por fim a complexidade de exploração. A skill que criaremos segue essa mesma lógica de forma didática, sem exigir que o estudante memorize fórmulas.
+
+3. Paralelo com Equipes Reais
+Este comportamento é muito parecido com o trabalho de equipes reais de segurança:
+
+Blue Team — profissionais que analisam ambientes, identificam ameaças e fortalecem a proteção de organizações.
+AppSec — profissionais que analisam aplicações para encontrar vulnerabilidades ou identificar código inseguro.
+Resposta a Incidentes — equipes que investigam eventos suspeitos para entender o que aconteceu e como evitar que aconteça novamente.
+Iremos trazer este tipo de mentalidade para dentro do nosso projeto. A nossa contribuição será criar uma nova skill especializada, e essa skill será responsável por ensinar o agente a seguir um fluxo de análise de vulnerabilidades.
+
+Enriquecimento: A distinção entre Blue Team e Red Team é fundamental aqui. O Red Team simula ataques para testar defesas, enquanto o Blue Team (e a AppSec) trabalha de forma defensiva: identificar falhas antes que um adversário as encontre. A skill CYBER-PREPPER segue exclusivamente a abordagem defensiva — ela nunca gera payloads de ataque funcionais nem orienta a exploração de sistemas reais.
+
+4. Estrutura da Nova Skill
+Para criar a nova skill, criaremos uma nova pasta dentro da pasta skills chamada vulnerability-analysis.
+
+Cada pasta dentro de skills representa uma nova habilidade do agente. Já temos, por exemplo: explicação de conceitos, revisão de portfólio, desbloquear desafios, entre outras. Agora vamos criar a nossa especificidade dentro deste projeto. Obviamente, seguiremos a estrutura do DIO Agent.
+
+A estrutura da DIO nos ensina que devemos ter um arquivo chamado SKILL.md (igual aos anteriores), mas também iremos criar outro arquivo chamado README.md.
+
+5. O README.md — Documentação para Humanos
+Vamos escrever uma documentação simples dentro do README.md, explicando que a skill responsável por ensinar sobre vulnerabilidades é a que estamos criando.
+
+O README.md funciona como a documentação da skill: ele explica o que essa habilidade faz, quais são os objetivos dela e qual fluxo ela segue.
+
+O README.md não controla o comportamento do agente. Ele serve para humanos entenderem o propósito de determinada skill.
+
+Em resumo, a função do README é documentar e ensinar, facilitando o processo de desenvolvimento. Qualquer pessoa que abra a pasta da skill consegue, em poucos minutos, entender o que ela faz e por que existe.
+
+6. O SKILL.md — O Roteiro de Comportamento do Agente
+Dentro do SKILL.md vamos escrever as instruções que o agente segue. Este é o arquivo mais importante: é este arquivo que o agente lê quando consultado.
+
+O conteúdo da skill vai funcionar basicamente como um roteiro de comportamento. Nós criamos um processo. Essa é a diferença entre uma documentação comum e uma skill de agente:
+
+A documentação explica algo para uma pessoa.
+A skill orienta uma IA sobre como executar uma tarefa.
+As Regras — Proteção da Abordagem Defensiva
+No final do SKILL.md, as regras servem como proteção. Elas garantem que o agente mantenha uma abordagem defensiva: ensina segurança, mas não incentiva ações de ataque contra sistemas reais.
+
+Enriquecimento: Esse padrão de "guardrails" (regras de proteção) segue a mesma filosofia do Responsible AI proposto pela NIST (AI Risk Management Framework). A skill deve incluir explicitamente:
+
+Proibição de gerar payloads de ataque funcionais.
+Proibição de orientar varreduras ou testes em sistemas sem autorização.
+Obrigação de sempre contextualizar o risco antes de mostrar a correção.
+Obrigação de citar referências (OWASP, MITRE ATT&CK, CVSS) para dar credibilidade à análise.
+
+
+7. Resumo: README vs SKILL.md
+O README.md é dirigido a humanos — desenvolvedores, revisores, mantenedores do projeto. Sua função é documentar o que a skill faz, qual é o objetivo dela e qual análise ela segue. Ele facilita o desenvolvimento e a manutenção, permitindo que qualquer pessoa que abra a pasta da skill entenda, em poucos minutos, o que ela faz e por que existe.
+
+O SKILL.md é dirigido ao agente (IA). É o arquivo que define o comportamento do agente: quando usar a habilidade, quais etapas seguir para analisar vulnerabilidades de forma didática e defensiva, e as regras de proteção que impedem o agente de incentivar ações de ataque.
+
+Em resumo: o README explica a skill para os desenvolvedores, e a SKILL.md ensina o agente a executar aquela habilidade.
+
+Enriquecimento: No padrão agentskills.io, o SKILL.md deve conter no mínimo dois metadados no cabeçalho YAML: name (identificador único da skill) e description (uma frase curta que o agente usa para decidir quando carregar a skill completa). O corpo do arquivo é livre — pode conter etapas numeradas, exemplos de diálogo, regras de proteção e referências. O agente lê apenas name + description no startup e carrega o conteúdo completo somente quando a tarefa do usuário corresponde à descrição. Isso significa que a skill CYBER-PREPPER será ativada automaticamente sempre que o estudante apresentar um código vulnerável, uma configuração insegura ou pedir análise de risco — sem que o usuário precise nomear a skill explicitamente.
+
+

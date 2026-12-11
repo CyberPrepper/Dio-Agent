@@ -1,0 +1,100 @@
+1. Instalação do Hermes Agent
+A instalação será feita em uma distribuição Linux padrão.
+
+Acesse a página do projeto: https://hermesagent.com/docs
+Instale o Hermes abrindo o terminal e executando um comando que baixa e executa automaticamente o script de instalação do Hermes Agent, hospedado no domínio da Nous Research. O comando usa o utilitário curl com as opções de falha silenciosa e saída direta no bash, fazendo o download do arquivo install.sh e executando-o imediatamente.
+Enriquecimento: O Hermes Agent é distribuído como open source (licença MIT) e roda em qualquer infraestrutura — de um VPS de $5 a clusters de GPU. O script de instalação configura automaticamente os backends de sandbox (Local, Docker, SSH, etc.) e o gateway de mensagens, deixando o agente pronto para uso imediato via terminal.
+
+2. Clonando o DIO Agent
+Após instalar o Hermes, acesse o repositório da DIO:
+
+https://github.com/digitalinnovationone/dio-agent
+
+Clique em Download ZIP ou clone usando a URL do Git.
+Crie uma pasta para seu agente e extraia todo o código baixado anteriormente para essa pasta.
+3. Preparando o Ambiente de Desenvolvimento
+Abra o VS Code e clique em Open Folder (direcione para a pasta onde você extraiu o agente).
+Com o agente aberto, vá até a pasta agent e crie um arquivo chamado app.py.
+4. Criando o Código Vulnerável
+Vamos testar um código inseguro de SQL em Python para ver como o agente se comporta. O próximo passo é criar nosso código no documento app.py.
+
+Lógica do código
+Cria uma função de login que recebe um usuário e uma senha.
+Realiza uma consulta no banco de dados que decide liberar ou bloquear o acesso.
+O ponto vulnerável: a consulta SQL é montada diretamente com a f-string do Python, interpolando o valor digitado pelo usuário dentro da instrução. O comando seleciona todos os registros da tabela de usuários onde o campo de usuário é igual ao valor informado e o campo de senha é igual ao valor informado. O problema é que os valores fornecidos pelo usuário entram dentro da própria string SQL, sem nenhuma separação entre código e dado.
+5. Entendendo a Vulnerabilidade
+O problema é que o banco de dados não sabe diferenciar o que é dado do que é comando. Para o banco de dados, tudo que está dentro de uma string SQL faz parte da instrução que ele deve executar.
+
+Analogia do mundo real
+Pense em um formulário de login como uma conversa entre a aplicação e o banco de dados. A aplicação pergunta ao banco: "Procure um usuário onde o nome seja joão e a senha seja 1234." O banco entende e responde.
+
+O problema acontece quando alguém consegue alterar essa pergunta de uma forma que mude a lógica do comando. Ao invés de enviar apenas um valor, a pessoa insere um comando que o banco vai interpretar como parte da própria construção.
+
+O erro não está no banco de dados. O erro está em misturar duas coisas diferentes: o comando SQL e os dados fornecidos pelo usuário. É como escrever uma carta onde você deixa um espaço reservado para preencher o nome da pessoa, mas permite que alguém altere a própria instrução da carta.
+
+Enriquecimento: No MITRE ATT&CK, o SQL Injection é classificado como técnica primária dentro de T1190 — Exploit Public-Facing Application (tática: Initial Access). O atacante envia um payload malicioso via HTTP, a aplicação vulnerável o processa e o comando é executado no servidor — sem interação do usuário e sem necessidade de phishing.
+
+6. Testando com o Hermes
+Abra o terminal no VS Code e digite o comando hermes para iniciar o agente.
+
+Vamos enviar um comando para o Hermes verificar o estado atual do projeto da DIO. Já temos um prompt pronto:
+
+Atue como um Especialista em AppSec. Leia o arquivo app.py nesta pasta. Identifique se existe alguma vulnerabilidade crítica, explique como um atacante poderia explorá-la, cite a técnica no MITRE ATT&CK e reescreva o código corrigindo a falha de forma segura.
+
+O Hermes encontrou o código e lançou uma correção.
+
+7. A Correção — Consulta Parametrizada
+Note a diferença entre as duas versões. Na primeira, tínhamos um problema clássico de segurança em aplicação construída com montagem manual de string SQL.
+
+Na correção, trocamos a montagem manual da string pelo uso de parâmetros. Em vez de interpolar os valores diretamente na instrução SQL, passamos os valores como uma tupla separada, e na própria query usamos o símbolo de interrogação como marcador de posição. O banco de dados entende que naquele ponto vai entrar apenas um valor, nunca um comando.
+
+Se alguém tentar colocar algum texto estranho no campo de usuário e senha, o banco não irá interpretar isso como um comando SQL.
+O banco irá tratar simplesmente como uma informação.
+Essa prática, bastante utilizada no desenvolvimento profissional, recebe o nome de consulta parametrizada (ou prepared statement). Agora temos uma preparação correta: o comando SQL continua sendo um comando, e os dados do usuário são apenas dados. A separação eliminou uma grande classe de vulnerabilidades recorrentes em sistemas web.
+
+Enriquecimento: No padrão PEP 249 (DB-API 2.0), todos os drivers Python compatíveis — sqlite3, psycopg2, mysql-connector-python, pyodbc — suportam parâmetros como segundo argumento do método execute. O OWASP SQL Injection Prevention Cheat Sheet lista consultas parametrizadas como a defesa primária e desaconselha fortemente o uso de escaping manual, que é propenso a erros.
+
+8. Validando a Correção
+⚠️ Observação importante: Na área de segurança, não devemos apenas corrigir — devemos validar.
+
+Faremos o papel de um profissional de segurança: depois de aplicar a correção, voltaremos e verificaremos se o problema foi de fato resolvido.
+
+Pediremos ao Hermes para fazer uma nova análise:
+
+O arquivo app.py foi atualizado. Faça uma nova varredura e me confirme se a vulnerabilidade de SQL injection foi mitigada.
+
+Não estamos usando o agente como consultor de dados, mas como uma ferramenta de revisão de segurança. Não é a proposta original da DIO, mas funciona muito bem.
+
+9. DevSecOps — Do Exercício ao Processo Profissional
+No cenário profissional, essa mesma ideia se aplica em um processo automático: toda vez que um desenvolvedor sobe um commit para o repositório, um agente de segurança analisa o código antes que ele chegue ao ambiente de produção.
+
+Isso faz parte da prática chamada DevSecOps, onde a segurança deixa de ser uma etapa feita apenas ao final do projeto e passa a integrar todo o ciclo de desenvolvimento CI/CD.
+
+O ciclo que criamos neste exercício
+Identificamos a vulnerabilidade.
+Entendemos a causa da vulnerabilidade.
+Aplicamos uma correção.
+Testamos novamente.
+Criamos um processo para evitar que esses problemas voltem a acontecer. Essa é a diferença entre usar uma IA para responder perguntas e construir um agente que participa de um processo real de engenharia de software e segurança.
+
+Enriquecimento: Em um pipeline DevSecOps maduro, as etapas de segurança são distribuídas ao longo do ciclo:
+
+Pre-commit — secret scanning (Gitleaks, TruffleHog) e linting local.
+Pull Request / Build — SAST (Bandit, Semgrep) e SCA (pip-audit, Snyk) bloqueiam o merge em achados críticos.
+Container — Trivy/Hadolint escaneiam a imagem final por CVEs.
+Staging / Pre-Prod — DAST (ZAP) testa a aplicação em execução.
+A ideia central é o shift-left: quanto mais cedo a vulnerabilidade é detectada, menor o custo de correção. O Hermes Agent, com seus subagentes e cron nativo, pode orquestrar exatamente esse tipo de varredura automatizada em cada evento de commit.
+
+
+
+
+
+
+
+
+
+
+
+
+
+

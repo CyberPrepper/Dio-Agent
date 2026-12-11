@@ -1,0 +1,50 @@
+
+
+
+Informações adicionais por tópico
+Harness
+
+O harness é toda a infraestrutura construída ao redor de um LLM: ferramentas, memória, contexto, loops de execução, sandboxes, hooks e observabilidade. ⁠
+A fórmula central é Agente = Modelo + Harness: o modelo sozinho é uma função "texto → texto"; o harness é o que o transforma em um agente funcional. ⁠
+Componentes típicos: instrução-mestre (system prompt/AGENTS.md), ferramentas invocáveis, gerenciador de contexto, memória persistente, verificação de saída e guardrails. ⁠
+O princípio do Ratchet: cada falha real do agente deve gerar uma melhoria permanente no harness (nova regra, hook, verificação). ⁠
+Agentes
+
+Um agente é um sistema que raciocina, decide e age em loop (ex.: ReAct: raciocina → atua → observa → repete) até atingir um objetivo. ⁠
+Diferencia-se de uma chamada simples de LLM pela capacidade de usar ferramentas, manter estado entre passos e executar tarefas de longo horizonte. ⁠
+Padrões comuns: planner + executor, subagentes especializados, handoffs entre agentes e self-healing (recuperação automática de falhas). ⁠
+Skills
+
+Skills são pastas reutilizáveis (com um SKILL.md obrigatório + scripts e referências opcionais) que carregam expertise de domínio sob demanda. ⁠
+O padrão Agent Skills foi publicado como padrão aberto pela Anthropic em dez/2025 e doado à Agentic AI Foundation (Linux Foundation) em out/2026; já é adotado por 70+ plataformas (ChatGPT, Cursor, Copilot, VS Code). ⁠
+Custo de contexto escalonado: ~100 tokens (metadados) → <5k tokens (instruções) → 0 tokens (recursos, carregados só quando acessados). ⁠
+Personalidade
+
+Definida no system prompt (ou AGENTS.md): papel, tom de voz, nível de formalidade, restrições de estilo.
+Blocos de construção: papel (quem), escopo (o quê), objetivos, restrições, estilo de interação, exemplos e gerenciamento de incerteza. ⁠
+Mudanças no system prompt têm efeito amplificado em todo o comportamento do agente — é o componente mais subestimado. ⁠
+Conhecimento
+
+Injetado via RAG (recuperação aumentada por geração), arquivos de referência, documentação de API e memória de longo prazo. ⁠
+O harness filtra o que entra na janela de contexto a cada passo, evitando context rot (degradação por excesso de informação irrelevante). ⁠
+Estratégias: compactação, offloading de logs, progressive disclosure (revelação progressiva de informações). ⁠
+Habilidades
+
+Ferramentas que o agente pode invocar para agir no mundo: bash, execução de código, busca web, APIs, servidores MCP. ⁠
+Cada ferramenta carrega uma descrição que ensina o modelo quando usá-la; a descrição é tão importante quanto a implementação. ⁠
+Skills diferem de ferramentas: são playbooks reutilizáveis (instruções + código + referências) para fluxos recorrentes, não uma única chamada. ⁠
+Carta de agradecimento do Cyber-Prepper
+Prezado(a)s alunos e alunas,
+
+Ao encerrar este módulo, quero expressar minha sincera gratidão por cada hora dedicada a explorar os fundamentos que sustentam a nova era da inteligência artificial. Entender o harness, construir agentes e empacotar skills não é apenas um exercício técnico — é a base para que cada um de vocês passe de "usuário de prompt" a arquiteto de sistemas agênticos. ⁠
+
+O que aprendemos aqui — modificar a personalidade, o conhecimento e as habilidades de um agente — é, na essência, o ato de dar forma a uma mente sintética para que ela sirva a um propósito concreto. Essa é a disciplina que separa quem consome IA de quem a projet. ⁠
+
+Levo comigo o aprendizado de que um modelo brilhante dentro de um harness mal projetado continuará falhando, e que a verdadeira engenharia está no ambiente, não no modelo. ⁠ Que cada falha de cada um de vocês se torne uma melhoria permanente — o princípio do Ratchet aplicado à própria vida. ⁠
+
+O mundo das LLM é admirável, vasto e ainda em construção. Estou convencido de que vocês estão prontos para contribuir para ele.
+
+Um grande e firme abraço,
+
+Cyber-Prepper
+"Prepare-se. O futuro não espera."

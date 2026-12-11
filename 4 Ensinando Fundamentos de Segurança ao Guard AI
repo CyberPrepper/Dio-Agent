@@ -1,0 +1,71 @@
+
+1. Adicionando Conhecimento de Segurança
+A última etapa será adicionar o conhecimento de segurança — daremos uma pequena memória para o nosso agente.
+
+Vamos até a pasta knowledge e criar um novo arquivo chamado security-prepper.md. Nesse arquivo, iremos escrever o conhecimento necessário para o agente consultar.
+
+2. O Que É o Arquivo de Conhecimento
+O arquivo security-prepper.md é um arquivo de conhecimento do agente. Ele funciona como uma base de referência: quando um aluno pergunta sobre segurança, o DIO Agent pode consultar esses documentos para responder de forma consistente.
+
+O arquivo guarda conceitos fundamentais de segurança, como:
+
+Vulnerabilidades conhecidas (OWASP Top 10, CVEs relevantes).
+Ameaças e riscos (tipologia de atacantes, vetores de ataque).
+Princípios clássicos de segurança, como a Tríade CID — Confidencialidade, Integridade e Disponibilidade.
+Boas práticas que servem como orientação geral de proteção.
+Enriquecimento: A Tríade CID é o modelo mais antigo e ainda mais utilizado para classificar o impacto de uma violação. Um ataque de ransomware, por exemplo, atinge a Disponibilidade (dados criptografados). Um vazamento de banco de dados atinge a Confidencialidade. A alteração silenciosa de registros financeiros atinge a Integridade. Mapear o impacto nesses três eixos é o primeiro passo de qualquer avaliação de risco — e é exatamente o que o security-prepper.md vai ensinar o agente a fazer.
+
+3. A Diferença entre Knowledge e Skill
+É importante entender a diferença entre o que fizemos na etapa anterior e o que estamos fazendo agora:
+
+Skill (vulnerability-analysis/SKILL.md) — ensina como o agente deve agir em uma tarefa: analisar uma vulnerabilidade seguindo etapas definidas. É o roteiro de comportamento.
+Knowledge (security-prepper.md) — fornece as informações que o agente usa para responder. É a base de dados de conhecimento que a skill vai buscar para poder responder com conteúdo técnico.
+Em outras palavras: a skill diz o que fazer e em que ordem; o knowledge diz com o que responder.
+
+Enriquecimento: Essa separação segue o padrão RAG (Retrieval-Augmented Generation) em sua forma mais simples. O agente não precisa "memorizar" todo o conteúdo no contexto — ele carrega a skill (roteiro) e, quando precisa de um fato específico, consulta o arquivo de conhecimento. Isso mantém o contexto enxuto e permite atualizar o conhecimento sem modificar a lógica da skill.
+
+4. Atualizando o Persona.md
+Além disso, iremos atualizar o arquivo persona.md, porque precisamos adicionar o que mudou no que já era implementado pela DIO. Não vamos precisar criar um novo arquivo — vamos simplesmente abrir o arquivo já existente e criar uma especialização em segurança.
+
+Enriquecimento: O persona.md define a identidade do agente: tom de voz, nível de formalidade, como ele se apresenta, o que ele é e o que ele não é. Ao adicionar a especialização em segurança, estamos dizendo ao agente: "Além de mentor de estudos, você também é um mentor de cibersegurança defensiva." Isso garante que o agente não perca a identidade original da DIO, mas a estenda para o novo domínio.
+
+5. Atualizando o Agents.md
+Por último, iremos alterar o arquivo agents.md. Vamos procurar a linha chamada skills e atualizá-la, adicionando a skill de segurança à lista.
+
+Enriquecimento: O agents.md é o arquivo de configuração raiz do agente — é ele que declara quais skills existem, quais knowledge bases estão disponíveis e qual harness está em uso. Sem atualizar esse arquivo, o agente simplesmente não saberia que a skill existe. É o equivalente a um package.json que lista as dependências: se a skill não estiver declarada ali, ela não será carregada no startup.
+
+6. Testando no Harness Hermes
+Agora vamos testar as novas skills no Hermes. Faremos algumas perguntas para ver se o agente já está aplicando a skill e a personalidade que criamos.
+
+Primeiro Prompt
+Quero analisar uma vulnerabilidade. Tenho um servidor Ubuntu exposto na internet. Não sei por onde começar.
+
+Veja que o Hermes está agindo como um mentor, após consultar as skills e a personalidade que criamos. Ele não responde com uma lista de comandos — ele pergunta o contexto antes de qualquer coisa.
+
+Segundo Prompt
+É um servidor meu, de laboratório, usado para hospedar um site de testes. Tenho acesso administrativo por SSH. Não recebi alertas nem observei comportamento estranho. Quero fazer uma avaliação inicial. Sou um iniciante em segurança. Com essas informações, me guie como mentor: diga o que já sabemos, o que ainda precisamos descobrir e quais seriam as três primeiras verificações defensivas. Explique o motivo de cada uma em linguagem simples. Não presuma que exista uma vulnerabilidade e não execute nenhuma ação; quero entender o raciocínio primeiro.
+
+Veja que o agente está fazendo perguntas e estruturando a resposta exatamente como ensinamos: primeiro o que já se sabe, depois o que falta descobrir, e por fim as verificações defensivas com justificativa.
+
+Enriquecimento: O comportamento observado — "analisar o que temos, identificar o que falta, só então orientar" — é exatamente o fluxo de um analista de segurança sênior em uma triagem de incidente. Em vez de pular para a solução, o agente segue a metodologia de contexto → risco → impacto → remediação, que é o mesmo fluxo definido na skill vulnerability-analysis.
+
+7. Comparação com um Chatbot Convencional
+O que é preciso fazer primeiro é analisar o que temos, o que precisamos entender, etc. Isso é excelente para ensino e didática.
+
+Agora, compare com um chatbot convencional: use o primeiro prompt em qualquer chatbot de sua escolha.
+
+A diferença é imediata. O chatbot comum, sem saber o contexto, já está recomendando comandos e contramedidas. Ele assume que o usuário sabe o que está fazendo e pula direto para a ação.
+
+O agente Cyber-Prepper, por outro lado, pergunta antes de prescrever. Ele entende que um iniciante exposto a um servidor na internet precisa de orientação, não de uma lista de comandos.
+
+Enriquecimento: Essa diferença reflete um princípio fundamental da mínima privилegação aplicado à didática: o agente não assume privilégios (contexto, autorização, nível de experiência) que não foram declarados. Um chatbot generalista assume o pior caso e age; um agente especializado assume o caso real e pergunta.
+
+8. Conclusão — Agente Especializado vs. Chatbot Generalista
+Essa é a diferença entre ter um agente especializado em conteúdo específico e ter um chatbot generalista.
+
+Obviamente, ensinamos ao agente Cyber-Prepper alguns conceitos de cibersegurança, mas poderíamos ensinar habilidades novas dentro da área. A arquitetura é extensível: cada nova skill é uma pasta, cada novo conhecimento é um arquivo Markdown. O agente não precisa ser retreinado — ele simplesmente carrega mais instruções e mais referências.
+
+Enriquecimento: Essa é a grande vantagem do padrão agent skills sobre o fine-tuning tradicional. Com fine-tuning, cada nova habilidade exige um novo ciclo de treinamento (dados, GPU, tempo, custo). Com skills em Markdown, uma nova capacidade é adicionada em minutos, versionada no Git, testada e revertida se necessário. O agente se torna um sistema de conhecimento acumulativo, não um modelo congelado.
+
+
+
